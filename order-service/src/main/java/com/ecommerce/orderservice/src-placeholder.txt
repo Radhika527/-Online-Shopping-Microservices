@@ -1,0 +1,1 @@
+Order service uses Eureka-discovered OpenFeign clients. Resilience4j starter is included; see application.properties for circuit-breaker defaults.

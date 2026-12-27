@@ -1,0 +1,33 @@
+flowchart LR
+    Client[Client / Postman]
+    Gateway[API Gateway<br/>Port 8080]
+    Eureka[Eureka Service Registry<br/>Port 8761]
+    Product[Product Service<br/>Port 8081]
+    User[User Service<br/>Port 8082]
+    Order[Order Service<br/>Port 8083]
+    Payment[Payment Service<br/>Port 8084]
+    ProductDB[(productdb)]
+    UserDB[(userdb)]
+    OrderDB[(orderdb)]
+    PaymentDB[(paymentdb)]
+    RabbitMQ[RabbitMQ<br/>Port 5672]
+
+    Client --> Gateway
+    Gateway --> Eureka
+    Eureka --> Product
+    Eureka --> User
+    Eureka --> Order
+    Eureka --> Payment
+    Gateway --> Product
+    Gateway --> User
+    Gateway --> Order
+    Gateway --> Payment
+    Order -->|OpenFeign| User
+    Order -->|OpenFeign| Product
+    Order -->|OpenFeign| Payment
+    Order -->|Publish order-created event| RabbitMQ
+    RabbitMQ -->|Consume event| Payment
+    Product --> ProductDB
+    User --> UserDB
+    Order --> OrderDB
+    Payment --> PaymentDB

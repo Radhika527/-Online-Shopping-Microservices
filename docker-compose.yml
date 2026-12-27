@@ -1,0 +1,98 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: shopping-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-change_me}
+    ports: ["3306:3306"]
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./database/init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: shopping-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-guest}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-change_me}
+    ports: ["5672:5672", "15672:15672"]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  discovery-server:
+    build: ./discovery-server
+    ports: ["8761:8761"]
+  product-service:
+    build: ./product-service
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/productdb
+      DB_USER: ${DB_USER:-change_me}
+      DB_PASSWORD: ${DB_PASSWORD:-change_me}
+      EUREKA_URL: http://discovery-server:8761/eureka/
+    depends_on:
+      mysql: {condition: service_healthy}
+      discovery-server: {condition: service_started}
+    ports: ["8081:8081"]
+  user-service:
+    build: ./user-service
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/userdb
+      DB_USER: ${DB_USER:-change_me}
+      DB_PASSWORD: ${DB_PASSWORD:-change_me}
+      EUREKA_URL: http://discovery-server:8761/eureka/
+    depends_on:
+      mysql: {condition: service_healthy}
+      discovery-server: {condition: service_started}
+    ports: ["8082:8082"]
+  payment-service:
+    build: ./payment-service
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/paymentdb
+      DB_USER: ${DB_USER:-change_me}
+      DB_PASSWORD: ${DB_PASSWORD:-change_me}
+      EUREKA_URL: http://discovery-server:8761/eureka/
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: ${RABBITMQ_USER:-guest}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-change_me}
+    depends_on:
+      mysql: {condition: service_healthy}
+      discovery-server: {condition: service_started}
+      rabbitmq: {condition: service_healthy}
+    ports: ["8084:8084"]
+  order-service:
+    build: ./order-service
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/orderdb
+      DB_USER: ${DB_USER:-change_me}
+      DB_PASSWORD: ${DB_PASSWORD:-change_me}
+      EUREKA_URL: http://discovery-server:8761/eureka/
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: ${RABBITMQ_USER:-guest}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-change_me}
+    depends_on:
+      mysql: {condition: service_healthy}
+      discovery-server: {condition: service_started}
+      rabbitmq: {condition: service_healthy}
+      product-service: {condition: service_started}
+      user-service: {condition: service_started}
+      payment-service: {condition: service_started}
+    ports: ["8083:8083"]
+  api-gateway:
+    build: ./api-gateway
+    environment:
+      EUREKA_URL: http://discovery-server:8761/eureka/
+    depends_on:
+      discovery-server: {condition: service_started}
+      product-service: {condition: service_started}
+      user-service: {condition: service_started}
+      order-service: {condition: service_started}
+      payment-service: {condition: service_started}
+    ports: ["8080:8080"]
+volumes:
+  mysql-data:

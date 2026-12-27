@@ -1,0 +1,151 @@
+{
+  "info": {
+    "name": "Online Shopping Microservices",
+    "description": "API collection for the Java Spring Boot microservices project. Use the API Gateway base URL.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "baseUrl", "value": "http://localhost:8080"},
+    {"key": "productId", "value": "1"},
+    {"key": "userId", "value": "1"},
+    {"key": "orderId", "value": "1"},
+    {"key": "paymentId", "value": "1"}
+  ],
+  "item": [
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "Create product",
+          "event": [{"listen":"test","script":{"type":"text/javascript","exec":["pm.test(\"Created\", function(){pm.response.to.have.status(201);});","const json=pm.response.json();","pm.collectionVariables.set(\"productId\", json.id);"]}}],
+          "request": {
+            "method": "POST",
+            "header": [{"key":"Content-Type","value":"application/json"}],
+            "body": {"mode":"raw","raw":"{\"name\":\"Laptop\",\"description\":\"Dell Inspiron Laptop\",\"price\":55000,\"quantity\":10}","options":{"raw":{"language":"json"}}},
+            "url": "{{baseUrl}}/api/products"
+          }
+        },
+        {
+          "name": "List products",
+          "event": [{"listen":"test","script":{"type":"text/javascript","exec":["pm.test(\"Success\", function(){pm.response.to.have.status(200);});"]}}],
+          "request": {"method":"GET","url":"{{baseUrl}}/api/products"}
+        },
+        {
+          "name": "Get product",
+          "event": [{"listen":"test","script":{"type":"text/javascript","exec":["pm.test(\"Success\", function(){pm.response.to.have.status(200);});"]}}],
+          "request": {"method":"GET","url":"{{baseUrl}}/api/products/{{productId}}"}
+        },
+        {
+          "name": "Update product",
+          "event": [{"listen":"test","script":{"type":"text/javascript","exec":["pm.test(\"Success\", function(){pm.response.to.have.status(200);});"]}}],
+          "request": {
+            "method":"PUT",
+            "header":[{"key":"Content-Type","value":"application/json"}],
+            "body":{"mode":"raw","raw":"{\"name\":\"HP Laptop\",\"description\":\"HP Pavilion Laptop\",\"price\":60000,\"quantity\":15}","options":{"raw":{"language":"json"}}},
+            "url":"{{baseUrl}}/api/products/{{productId}}"
+          }
+        },
+        {
+          "name": "Adjust product stock",
+          "event": [{"listen":"test","script":{"type":"text/javascript","exec":["pm.test(\"Success\", function(){pm.response.to.have.status(200);});"]}}],
+          "request": {"method":"PATCH","url":"{{baseUrl}}/api/products/{{productId}}/stock?delta=-2"}
+        },
+        {
+          "name": "Delete product",
+          "event": [{"listen":"test","script":{"type":"text/javascript","exec":["pm.test(\"No content\", function(){pm.response.to.have.status(204);});"]}}],
+          "request": {"method":"DELETE","url":"{{baseUrl}}/api/products/{{productId}}"}
+        }
+      ]
+    },
+    {
+      "name":"Users",
+      "item":[
+        {
+          "name":"Create user",
+          "event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test(\"Created\", function(){pm.response.to.have.status(201);});","const json=pm.response.json();","pm.collectionVariables.set(\"userId\", json.id);"]}}],
+          "request":{
+            "method":"POST",
+            "header":[{"key":"Content-Type","value":"application/json"}],
+            "body":{"mode":"raw","raw":"{\"name\":\"Asha Rao\",\"email\":\"asha@example.com\",\"phone\":\"9876543210\"}","options":{"raw":{"language":"json"}}},
+            "url":"{{baseUrl}}/api/users"
+          }
+        },
+        {
+          "name":"List users",
+          "event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test(\"Success\", function(){pm.response.to.have.status(200);});"]}}],
+          "request":{"method":"GET","url":"{{baseUrl}}/api/users"}
+        },
+        {
+          "name":"Get user",
+          "event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test(\"Success\", function(){pm.response.to.have.status(200);});"]}}],
+          "request":{"method":"GET","url":"{{baseUrl}}/api/users/{{userId}}"}
+        },
+        {
+          "name":"Update user",
+          "event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test(\"Success\", function(){pm.response.to.have.status(200);});"]}}],
+          "request":{
+            "method":"PUT",
+            "header":[{"key":"Content-Type","value":"application/json"}],
+            "body":{"mode":"raw","raw":"{\"name\":\"Asha Rao\",\"email\":\"asha@example.com\",\"phone\":\"9999999999\"}","options":{"raw":{"language":"json"}}},
+            "url":"{{baseUrl}}/api/users/{{userId}}"
+          }
+        },
+        {
+          "name":"Delete user",
+          "event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test(\"No content\", function(){pm.response.to.have.status(204);});"]}}],
+          "request":{"method":"DELETE","url":"{{baseUrl}}/api/users/{{userId}}"}
+        }
+      ]
+    },
+    {
+      "name":"Orders",
+      "item":[
+        {
+          "name":"Create order",
+          "event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test(\"Created\", function(){pm.response.to.have.status(201);});","const json=pm.response.json();","pm.collectionVariables.set(\"orderId\", json.id);"]}}],
+          "request":{
+            "method":"POST",
+            "header":[{"key":"Content-Type","value":"application/json"}],
+            "body":{"mode":"raw","raw":"{\"userId\":{{userId}},\"productId\":{{productId}},\"quantity\":2}","options":{"raw":{"language":"json"}}},
+            "url":"{{baseUrl}}/api/orders"
+          }
+        },
+        {
+          "name":"List orders",
+          "event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test(\"Success\", function(){pm.response.to.have.status(200);});"]}}],
+          "request":{"method":"GET","url":"{{baseUrl}}/api/orders"}
+        },
+        {
+          "name":"Get order",
+          "event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test(\"Success\", function(){pm.response.to.have.status(200);});"]}}],
+          "request":{"method":"GET","url":"{{baseUrl}}/api/orders/{{orderId}}"}
+        },
+        {
+          "name":"Update order status",
+          "event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test(\"Success\", function(){pm.response.to.have.status(200);});"]}}],
+          "request":{"method":"PUT","url":"{{baseUrl}}/api/orders/{{orderId}}/status?value=SHIPPED"}
+        }
+      ]
+    },
+    {
+      "name":"Payments",
+      "item":[
+        {
+          "name":"Create payment",
+          "event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test(\"Created\", function(){pm.response.to.have.status(201);});","const json=pm.response.json();","pm.collectionVariables.set(\"paymentId\", json.id);"]}}],
+          "request":{
+            "method":"POST",
+            "header":[{"key":"Content-Type","value":"application/json"}],
+            "body":{"mode":"raw","raw":"{\"orderId\":{{orderId}},\"userId\":{{userId}},\"amount\":110000}","options":{"raw":{"language":"json"}}},
+            "url":"{{baseUrl}}/api/payments"
+          }
+        },
+        {
+          "name":"Get payment",
+          "event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test(\"Success\", function(){pm.response.to.have.status(200);});"]}}],
+          "request":{"method":"GET","url":"{{baseUrl}}/api/payments/{{paymentId}}"}
+        }
+      ]
+    }
+  ]
+}
